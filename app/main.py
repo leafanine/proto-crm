@@ -1,11 +1,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
-from app.routers import health
+from app.routers import health, auth
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
-    openapi_url=f"/openapi.json" if settings.ENV != "prod" else None,
+    openapi_url="/openapi.json" if settings.ENV != "prod" else None,
 )
 
 # Set all CORS enabled origins
@@ -17,11 +17,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
-@app.get("/health", tags=["health"])
-async def health_check():
-    return {"status": "ok", "project": settings.PROJECT_NAME}
-
-
-# Example of including routers
-# app.include_router(auth.router, prefix="/auth", tags=["auth"])
+# Include routers
+app.include_router(health, tags=["health"])
+app.include_router(auth, prefix="/auth", tags=["auth"])
